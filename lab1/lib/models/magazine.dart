@@ -1,5 +1,5 @@
 import 'library_item.dart';
-import 'user.dart';
+//import 'user.dart';
 
 class Magazine extends LibraryItem {
   int? issueNumber;
