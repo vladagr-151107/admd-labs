@@ -2,8 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../todos/cubit/todo_cubit.dart';
-import '../todos/cubit/todo_state.dart';
+import '../todos/bloc/todo_bloc.dart';
+import '../todos/bloc/todo_event.dart';
+import '../todos/bloc/todo_state.dart';
 
 class TodoScreen extends StatefulWidget {
   const TodoScreen({super.key});
@@ -16,7 +17,7 @@ class _TodoScreenState extends State<TodoScreen> {
   final TextEditingController _input = TextEditingController();
 
   void _add() {
-    context.read<TodoCubit>().add(_input.text);
+    context.read<TodoBloc>().add(AddTodo(_input.text));
     _input.clear();
   }
 
@@ -45,7 +46,7 @@ class _TodoScreenState extends State<TodoScreen> {
             ),
           ),
           Expanded(
-            child: BlocBuilder<TodoCubit, TodoState>(
+            child: BlocBuilder<TodoBloc, TodoState>(
               builder: (context, state) {
                 if (state.loading) {
                   return const Center(
@@ -61,14 +62,18 @@ class _TodoScreenState extends State<TodoScreen> {
                     return Dismissible(
                       key: ValueKey(todo.id),
                       onDismissed: (_) {
-                        context.read<TodoCubit>().remove(todo.id);
+                        context.read<TodoBloc>().add(
+                          RemoveTodo(todo.id),
+                        );
                       },
                       child: Card(
                         child: ListTile(
                           leading: Checkbox(
                             value: todo.completed,
                             onChanged: (_) {
-                              context.read<TodoCubit>().toggle(todo.id);
+                              context.read<TodoBloc>().add(
+                                ToggleTodo(todo.id),
+                              );
                             },
                           ),
                           title: Text(todo.title),
